@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Turbo Lane — Realistic Highway Racer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hud" aria-label="Vehicle Dashboard">
+      <div class="hud-left">
+        <div class="hud-brand">
+          <span class="brand-badge">TURBO</span>
+          <span class="brand-name">LANE</span>
+        </div>
+        <button class="icon-btn" id="sound-btn" type="button" title="Toggle Engine Sound (M)" aria-pressed="true">
+          SFX ON
+        </button>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-card">
+          <span class="stat-label">SCORE</span>
+          <span class="stat-value" id="score-value">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">BEST</span>
+          <span class="stat-value" id="best-value">0</span>
+        </div>
+        <div class="stat-card speed-card">
+          <span class="stat-label">SPEED / GEAR</span>
+          <div class="speed-gear-row">
+            <span class="stat-value"><span id="speed-value">0</span> <small>km/h</small></span>
+            <span class="gear-badge" id="gear-value">1</span>
+          </div>
+          <div class="rpm-bar" aria-hidden="true">
+            <div class="rpm-fill" id="rpm-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-nitro">
+        <div class="nitro-header">
+          <span>NITRO</span>
+          <span id="nitro-percent">100%</span>
+        </div>
+        <div class="nitro-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+          <div class="nitro-fill" id="nitro-fill"></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="stage-wrapper">
+      <section class="game-stage theme-sunset" id="game-stage" aria-label="Highway Track">
+        <!-- Left Roadside -->
+        <div class="roadside roadside-left" aria-hidden="true">
+          <div class="scenery-track" id="scenery-left"></div>
+        </div>
+
+        <!-- Left Shoulder / Guardrail -->
+        <div class="guardrail guardrail-left" aria-hidden="true"></div>
+
+        <!-- Main Asphalt Highway -->
+        <div class="road" id="road">
+          <div class="asphalt-grain" aria-hidden="true"></div>
+          <div class="shoulder-line shoulder-left" aria-hidden="true"></div>
+          <div class="shoulder-line shoulder-right" aria-hidden="true"></div>
+
+          <div class="lane-lines" id="lane-lines" aria-hidden="true">
+            <div class="lane-line"></div>
+            <div class="lane-line"></div>
+            <div class="lane-line"></div>
+          </div>
+
+          <div class="light-layer" id="light-layer" aria-hidden="true"></div>
+          <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+          <div class="speed-lines" id="speed-lines" aria-hidden="true"></div>
+          <div class="pickup-layer" id="pickup-layer"></div>
+          <div class="traffic-layer" id="traffic-layer"></div>
+          <div class="callout-layer" id="callout-layer" aria-hidden="true"></div>
+
+          <!-- Player Car -->
+          <div class="car player-car car-red" id="player-car" aria-label="Your Race Car">
+            <div class="car-shadow"></div>
+            <div class="headlight-cone headlight-cone-left"></div>
+            <div class="headlight-cone headlight-cone-right"></div>
+            <div class="mirror mirror-left"></div>
+            <div class="mirror mirror-right"></div>
+            <div class="wheel wheel-fl"></div>
+            <div class="wheel wheel-fr"></div>
+            <div class="wheel wheel-rl"></div>
+            <div class="wheel wheel-rr"></div>
+            <div class="car-body">
+              <div class="hood-vent"></div>
+              <div class="racing-stripe"></div>
+              <div class="windshield"></div>
+              <div class="roof"></div>
+              <div class="rear-window"></div>
+              <div class="spoiler"></div>
+              <div class="headlight headlight-left"></div>
+              <div class="headlight headlight-right"></div>
+              <div class="taillight taillight-left"></div>
+              <div class="taillight taillight-right"></div>
+              <div class="exhaust exhaust-left"></div>
+              <div class="exhaust exhaust-right"></div>
+            </div>
+            <div class="nitro-flame" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- Right Shoulder / Guardrail -->
+        <div class="guardrail guardrail-right" aria-hidden="true"></div>
+
+        <!-- Right Roadside -->
+        <div class="roadside roadside-right" aria-hidden="true">
+          <div class="scenery-track" id="scenery-right"></div>
+        </div>
+
+        <!-- Pause Button -->
+        <button class="pause-btn" id="pause-btn" type="button" title="Pause (P)" hidden>II</button>
+
+        <!-- Start Overlay -->
+        <div class="overlay" id="start-screen">
+          <div class="overlay-card">
+            <p class="overlay-kicker">REALISTIC HIGHWAY SIM</p>
+            <h1 class="overlay-title">TURBO LANE</h1>
+            <p class="overlay-subtitle">Feel the lateral grip, draft behind traffic for slipstream speed, and thread the highway.</p>
+
+            <div class="selector-group">
+              <span class="selector-label">Vehicle Paint</span>
+              <div class="color-picker" id="color-picker" role="radiogroup" aria-label="Car Color">
+                <button type="button" class="color-swatch swatch-red active" data-color="car-red" aria-label="Crimson Red"></button>
+                <button type="button" class="color-swatch swatch-cyan" data-color="car-cyan" aria-label="Electric Cyan"></button>
+                <button type="button" class="color-swatch swatch-gold" data-color="car-gold" aria-label="Solar Gold"></button>
+                <button type="button" class="color-swatch swatch-emerald" data-color="car-emerald" aria-label="British Racing Green"></button>
+              </div>
+            </div>
+
+            <div class="selector-group">
+              <span class="selector-label">Time of Day</span>
+              <div class="picker-row" id="time-picker">
+                <button type="button" class="seg-btn" data-theme="theme-day">Day</button>
+                <button type="button" class="seg-btn active" data-theme="theme-sunset">Sunset</button>
+                <button type="button" class="seg-btn" data-theme="theme-night">Night</button>
+              </div>
+            </div>
+
+            <div class="selector-group">
+              <span class="selector-label">Traffic Density</span>
+              <div class="picker-row" id="difficulty-picker">
+                <button type="button" class="seg-btn" data-diff="cruise">Cruise</button>
+                <button type="button" class="seg-btn active" data-diff="arcade">Arcade</button>
+                <button type="button" class="seg-btn" data-diff="turbo">Pro</button>
+              </div>
+            </div>
+
+            <button type="button" class="primary-btn" id="start-btn">IGNITION START</button>
+
+            <div class="controls-hint">
+              <span><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> Steer</span>
+              <span><kbd>↑</kbd><kbd>↓</kbd> Gas / Brake</span>
+              <span><kbd>Space</kbd> Nitro</span>
+              <span><kbd>M</kbd> Sound</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div class="overlay" id="pause-screen" hidden>
+          <div class="overlay-card compact">
+            <p class="overlay-kicker">PIT STOP</p>
+            <h2 class="overlay-title">PAUSED</h2>
+            <div class="overlay-actions">
+              <button type="button" class="primary-btn" id="resume-btn">RESUME</button>
+              <button type="button" class="secondary-btn" id="quit-btn">GARAGE</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div class="overlay" id="gameover-screen" hidden>
+          <div class="overlay-card">
+            <p class="overlay-kicker crash-text">COLLISION!</p>
+            <h2 class="overlay-title">RACE OVER</h2>
+            <p class="new-record-badge" id="new-record-badge" hidden>NEW TRACK RECORD!</p>
+
+            <div class="summary-grid">
+              <div class="summary-item">
+                <span class="summary-label">FINAL SCORE</span>
+                <span class="summary-value" id="final-score">0</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">BEST SCORE</span>
+                <span class="summary-value" id="final-best">0</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">OVERTAKES</span>
+                <span class="summary-value" id="final-cars">0</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">TOP SPEED</span>
+                <span class="summary-value" id="final-top-speed">0 km/h</span>
+              </div>
+            </div>
+
+            <div class="overlay-actions">
+              <button type="button" class="primary-btn" id="restart-btn">RACE AGAIN</button>
+              <button type="button" class="secondary-btn" id="menu-btn">GARAGE</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Touch / On-screen Controls -->
+      <div class="touch-controls" aria-label="Touch Controls">
+        <button type="button" class="touch-btn" id="btn-left" aria-label="Steer Left">◀</button>
+        <button type="button" class="touch-btn touch-brake" id="btn-brake" aria-label="Brake">BRAKE</button>
+        <button type="button" class="touch-btn touch-nitro" id="btn-nitro" aria-label="Activate Nitro">NITRO</button>
+        <button type="button" class="touch-btn" id="btn-right" aria-label="Steer Right">▶</button>
+      </div>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
